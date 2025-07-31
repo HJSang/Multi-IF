@@ -28,6 +28,12 @@ from vllm.sampling_params import SamplingParams
 logger: logging.Logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.DEBUG)
 
+
+@dataclass
+class ReasoningSetting:
+    enable_reasoning: bool = False
+    reasoning_parser: str = "deepseek_r1"
+
 @dataclass 
 class GenerationSetting:
     max_new_tokens: int = 4096

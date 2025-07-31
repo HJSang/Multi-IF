@@ -25,7 +25,7 @@ from transformers import (
     PreTrainedTokenizerBase,
 )
 from vllm import LLM
-from utils import GenerationSetting, get_inference_batch_vllm, preprocess_data
+from utils import GenerationSetting, ReasoningSetting, get_inference_batch_vllm, preprocess_data
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.DEBUG)
@@ -34,11 +34,10 @@ logging.basicConfig(level=logging.DEBUG)
 def main(
     model_path: str,
     tokenizer_path: str,
+    generation_setting: GenerationSetting,
+    reasoning_setting: ReasoningSetting,
     input_data_csv: str = "dataset/multi_turn_sample.csv",
     batch_size=24,
-    generation_setting=GenerationSetting(
-        max_new_tokens=1024, temperature=0.6, top_p=0.9
-    ),
     need_write2file: bool = True,
     output_filepath_prefix: str = "eval_result",
     tensor_parallel_size: int = 8,
@@ -60,6 +59,8 @@ def main(
         dtype="bfloat16",
         distributed_executor_backend="mp",
         seed=generation_setting.seed,
+        enable_reasoning=reasoning_setting.enable_reasoning,
+        reasoning_parser=reasoning_setting.reasoning_parser,
     )
 
     start = time.time()
@@ -175,6 +176,12 @@ if __name__ == "__main__":
     parser.add_argument("--need_write2file", type=bool, default=True)
     parser.add_argument("--output_filepath_prefix", type=str, default="eval_result")
     parser.add_argument("--tensor_parallel_size", type=int, default=8)
+    parser.add_argument("--temperature", type=float, default=0.7)
+    parser.add_argument("--top_p", type=float, default=0.8)
+    parser.add_argument("--top_k", type=int, default=20)
+    parser.add_argument("--max_new_tokens", type=int, default=1024)
+    parser.add_argument("--enable_reasoning", type=bool, default=False)
+    parser.add_argument("--reasoning_parser", type=str, default="deepseek_r1")
     parser.add_argument(
         '--steps',
         type=int,
@@ -183,9 +190,21 @@ if __name__ == "__main__":
         help='List of steps to process (e.g., --steps 1 2 3)'
     )
     args = parser.parse_args()
+    generation_setting = GenerationSetting(
+        max_new_tokens=args.max_new_tokens,
+        temperature=args.temperature,
+        top_p=args.top_p,
+        top_k=args.top_k,
+    )
+    reasoning_setting = ReasoningSetting(
+        enable_reasoning=args.enable_reasoning,
+        reasoning_parser=args.reasoning_parser
+    )
     main(
         model_path=args.model_path,
         tokenizer_path=args.tokenizer_path,
+        generation_setting=generation_setting,
+        reasoning_setting=reasoning_setting,
         input_data_csv=args.input_data_csv,
         batch_size=args.batch_size,
         need_write2file=args.need_write2file,

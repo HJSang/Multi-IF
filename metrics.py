@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import ifeval
 
 import langdetect
-
+import re
 import nltk
 import numpy as np
 import pandas as pd
@@ -27,7 +27,9 @@ from scipy.stats import bootstrap
 
 logger: logging.Logger = logging.getLogger(__name__)
 
-
+def ignore_thinking_trajectory(response: str) -> str:
+    # Remove all <think> ... </think> segments
+    return re.sub(r"<think>.*?</think>","", response, flags=re.DOTALL).strip()
 
 def gen_acc_strict(x: Dict[str, Any]) -> Dict[str, float]:
     # reference: fbcode/gen_ai/github/fair_evals/evals/tasks/finetune/ifeval.py
@@ -247,7 +249,8 @@ class MultiTurnInstructionFollowingPromptSolution:
                 response = row["responses"]
 
             input_dict = {
-                "response": response,
+                # remove thinking trajectory from response for instruction following metrics
+                "response": ignore_thinking_trajectory(response),
                 "instruction_id_list": instruction_id_list,
                 "kwargs": kwargs,
             }
