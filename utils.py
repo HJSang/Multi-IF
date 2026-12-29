@@ -40,6 +40,7 @@ class GenerationSetting:
     temperature: float = 1.0
     top_p: float = 0.9
     seed: int = 42
+    top_k: int = -1
 
 def get_inference_batch(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, input_df: pd.DataFrame, batch_size: int = 24, generation_setting: GenerationSetting = GenerationSetting(), need_write2file: bool = True, output_filepath: str = "generation_output.csv", device: Optional[str] = None)-> pd.DataFrame:
     """
@@ -131,6 +132,7 @@ def get_inference_batch_vllm(
     gen_params = SamplingParams(
         temperature=generation_setting.temperature,
         top_p=generation_setting.top_p,
+        top_k=generation_setting.top_k,
         max_tokens=generation_setting.max_new_tokens,
         stop_token_ids=terminators,
     )

@@ -24,6 +24,7 @@ from transformers import (
     AutoTokenizer,
     PreTrainedTokenizerBase,
 )
+from transformers.hf_argparser import string_to_bool
 from vllm import LLM
 from utils import GenerationSetting, ReasoningSetting, get_inference_batch_vllm, preprocess_data
 
@@ -180,7 +181,7 @@ if __name__ == "__main__":
     parser.add_argument("--top_p", type=float, default=0.8)
     parser.add_argument("--top_k", type=int, default=20)
     parser.add_argument("--max_new_tokens", type=int, default=1024)
-    parser.add_argument("--enable_reasoning", type=bool, default=False)
+    parser.add_argument("--enable_reasoning", type=string_to_bool, default=False)
     parser.add_argument("--reasoning_parser", type=str, default="deepseek_r1")
     parser.add_argument(
         '--steps',
